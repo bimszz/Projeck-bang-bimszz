@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Aveclirik | Karaoke Studio Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --primary-light: #a78bfa;
+            --secondary: #10b981;
+            --bg-dark: #0a0a0f;
+            --bg-card: #121217;
+            --bg-sidebar: #000000;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --border: #27272a;
+            --gradient: linear-gradient(135deg, #8b5cf6, #ec489a);
+            --gradient-bg: radial-gradient(circle at 20% 50%, rgba(139,92,246,0.15) 0%, transparent 50%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* App Layout */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 0 12px;
+        }
+
+        .logo i {
+            font-size: 32px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .nav-item i {
+            width: 24px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 24px 32px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 48px;
+            text-align: center;
+            border: 2px dashed var(--border);
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-bottom: 40px;
+        }
+
+        .upload-section:hover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        /* Song Grid */
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .song-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .song-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .song-card:hover {
+            transform: translateY(-4px);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .song-cover {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* Karaoke Modal */
+        .karaoke-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .karaoke-modal.active {
+            display: flex;
+        }
+
+        .karaoke-header {
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .close-karaoke {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .karaoke-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .visualizer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(139,92,246,0.2) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .current-lyric {
+            font-size: 48px;
+            font-weight: 800;
+            text-align: center;
+            max-width: 80%;
+            margin-bottom: 40px;
+            text-shadow: 0 0 30px rgba(139,92,246,0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(139,92,246,0.5); }
+            50% { text-shadow: 0 0 40px rgba(139,92,246,0.8); }
+        }
+
+        .next-lyric {
+            font-size: 20px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .karaoke-controls {
+            background: var(--bg-card);
+            padding: 24px 32px;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient);
+        }
+
+        .progress-container {
+            position: absolute;
+            bottom: 100px;
+            left: 10%;
+            right: 10%;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--gradient);
+            border-radius: 2px;
+            transition: width 0.1s linear;
+        }
+
+        /* Wave Animation */
+        .wave-bars {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .wave-bar {
+            width: 4px;
+            height: 30px;
+            background: var(--primary);
+            border-radius: 2px;
+            animation: wave 0.8s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.5); }
+        }
+
+        /* Profile Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+            .current-lyric {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <i class="fas fa-microphone-alt"></i>
+                <h1>Aveclirik</h1>
+            </div>
+            <nav>
+                <div class="nav-item active" data-page="home">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </div>
+                <div class="nav-item" data-page="upload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Upload</span>
+                </div>
+                <div class="nav-item" data-page="library">
+                    <i class="fas fa-music"></i>
+                    <span>Library</span>
+                </div>
+                <div class="nav-item" data-page="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <div class="header">
+                <h2 id="pageTitle">Aveclirik Studio</h2>
+                <div class="user-info">
+                    <div class="avatar" id="menuToggle">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+            <div id="pageContent"></div>
+        </main>
+    </div>
+
+    <!-- Karaoke Modal -->
+    <div class="karaoke-modal" id="karaokeModal">
+        <div class="karaoke-header">
+            <h3 id="karaokeSongTitle">Now Playing</h3>
+            <button class="close-karaoke" id="closeKaraoke"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="karaoke-content">
+            <div class="visualizer"></div>
+            <div class="current-lyric" id="currentLyric">Upload lagu untuk mulai karaoke</div>
+            <div class="next-lyric" id="nextLyric"></div>
+            <div class="wave-bars" id="waveBars" style="display: none;">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+        <div class="karaoke-controls">
+            <button class="control-btn" id="prevBtn"><i class="fas fa-backward-step"></i></button>
+            <button class="control-btn play-btn" id="playPauseBtn"><i class="fas fa-play"></i></button>
+            <button class="control-btn" id="nextBtn"><i class="fas fa-forward-step"></i></button>
+            <button class="control-btn" id="micBtn"><i class="fas fa-microphone"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let userSongs = JSON.parse(localStorage.getItem('aveclirik_songs')) || [];
+        let currentSong = null;
+        let currentLyrics = [];
+        let currentLyricIndex = 0;
+        let isPlaying = false;
+        let audio = null;
+        let animationId = null;
+
+        // Dummy lyrics for uploaded songs
+        const dummyLyrics = [
+            { time: 0, text: "🎵 Selamat bernyanyi di Aveclirik!" },
+            { time: 3, text: "Upload lagu favoritmu..." },
+            { time: 6, text: "Dan nikmati karaoke dengan lirik otomatis!" },
+            { time: 9, text: "✨ Ayo mulai bernyanyi! ✨" },
+            { time: 12, text: "Terus semangat dan nikmati setiap nada..." },
+            { time: 15, text: "Aveclirik - Karaoke Studio Premium 🎤" }
+        ];
+
+        // Generate dummy lyrics for any song
+        function generateDummyLyrics(duration = 180) {
+            const lyrics = [];
+            const lines = [
+                "🎵 Memulai petualangan musik...",
+                "🎤 Bernyanyi dengan sepenuh hati",
+                "✨ Setiap nada membawa cerita",
+                "💫 Melodi indah mengalun",
+                "🌟 Terus berkarya dan bersuara",
+                "🎶 Nikmati setiap momen",
+                "💜 Aveclirik menemani harimu",
+                "🎵 Terus bernyanyi dengan gembira!"
+            ];
+            
+            for (let i = 0; i < lines.length; i++) {
+                lyrics.push({
+                    time: i * 3,
+                    text: lines[i]
+                });
+            }
+            return lyrics;
+        }
+
+        // Render Pages
+        function renderHome() {
+            document.getElementById('pageTitle').innerHTML = 'Aveclirik Studio';
+            return `
+                <div class="upload-section" id="uploadTrigger">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <h3>Upload Your Song</h3>
+                    <p style="color: var(--text-secondary); margin-top: 12px;">Drag & drop file MP3 atau klik untuk mulai</p>
+                    <input type="file" id="fileInput" accept="audio/*" style="display: none;">
+                </div>
+                <div>
+                    <h3 class="section-title">🔥 Trending This Week</h3>
+                    <div class="song-grid">
+                        ${userSongs.slice(0, 4).map((song, idx) => `
+                            <div class="song-card" onclick="playSong(${idx})">
+                                <div class="song-cover"><i class="fas fa-music"></i></div>
+                                <h4>${song.name}</h4>
+                                <p style="font-size: 12px; color: var(--text-secondary);">${song.duration || '3:45'}</p>
+                            </div>
+                        `).join('') || '<p style="color: var(--text-secondary);">Belum ada lagu. Upload lagu pertama Anda!</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderUpload() {
+            document.getElementById('pageTitle').innerHTML = 'Upload Lagu';
+            return `
+                <div class="upload-section" id="uploadTrigger">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <h3>Upload Song File</h3>
+                    <p style="color: var(--text-secondary); margin-top: 12px;">Format: MP3, WAV, M4A (Max 20MB)</p>
+                    <input type="file" id="fileInput" accept="audio/*" style="display: none;">
+                </div>
+                <div style="margin-top: 32px;">
+                    <h3 class="section-title">📝 Tips Karaoke</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card"><i class="fas fa-microphone-alt" style="font-size: 32px;"></i><p>Pilih lagu favorit</p></div>
+                        <div class="stat-card"><i class="fas fa-music" style="font-size: 32px;"></i><p>Upload file MP3</p></div>
+                        <div class="stat-card"><i class="fas fa-align-left" style="font-size: 32px;"></i><p>Lirik otomatis tersedia</p></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLibrary() {
+            document.getElementById('pageTitle').innerHTML = 'My Library';
+            return `
+                <div>
+                    <h3 class="section-title">📀 Lagu Tersimpan</h3>
+                    <div class="song-grid" id="libraryGrid">
+                        ${userSongs.map((song, idx) => `
+                            <div class="song-card" onclick="playSong(${idx})">
+                                <div class="song-cover"><i class="fas fa-music"></i></div>
+                                <h4>${song.name}</h4>
+                                <p style="font-size: 12px; color: var(--text-secondary);">${song.duration || '3:45'}</p>
+                            </div>
+                        `).join('') || '<p style="color: var(--text-secondary);">Library kosong. Upload lagu dulu ya!</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProfile() {
+            return `
+                <div>
+                    <h3 class="section-title">👤 Profile Saya</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card"><i class="fas fa-music"></i><h3 style="margin-top: 12px;">${userSongs.length}</h3><p>Lagu Diupload</p></div>
+                        <div class="stat-card"><i class="fas fa-microphone-alt"></i><h3 style="margin-top: 12px;">${Math.floor(Math.random() * 50) + 10}</h3><p>Sesi Karaoke</p></div>
+                        <div class="stat-card"><i class="fas fa-heart"></i><h3 style="margin-top: 12px;">✨</h3><p>Level: Karaoke Pro</p></div>
+                    </div>
+                    <div style="margin-top: 32px; background: var(--bg-card); border-radius: 16px; padding: 24px;">
+                        <h4>🎤 Tentang Aveclirik</h4>
+                        <p style="color: var(--text-secondary); margin-top: 12px;">Platform karaoke modern dengan fitur auto-lirik. Upload lagu favoritmu dan bernyanyi dengan lirik yang sinkron otomatis!</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Karaoke Functions
+        function playSong(index) {
+            const song = userSongs[index];
+            if (!song) return;
+            
+            currentSong = song;
+            currentLyrics = song.lyrics || generateDummyLyrics();
+            currentLyricIndex = 0;
+            
+            // Create audio element
+            if (audio) {
+                audio.pause();
+                audio = null;
+            }
+            
+            audio = new Audio(song.url);
+            
+            document.getElementById('karaokeSongTitle').innerHTML = song.name;
+            document.getElementById('currentLyric').innerHTML = currentLyrics[0]?.text || '🎵 Selamat Bernyanyi!';
+            document.getElementById('nextLyric').innerHTML = currentLyrics[1]?.text ? `Selanjutnya: ${currentLyrics[1].text}` : '';
+            
+            document.getElementById('karaokeModal').classList.add('active');
+            
+            // Setup audio events
+            audio.addEventListener('timeupdate', updateLyricSync);
+            audio.addEventListener('ended', () => {
+                isPlaying = false;
+                document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-play"></i>';
+                document.getElementById('waveBars').style.display = 'none';
+            });
+            
+            if (isPlaying) {
+                audio.play();
+            }
+        }
+        
+        function updateLyricSync() {
+            if (!audio || !currentLyrics) return;
+            
+            const currentTime = audio.currentTime;
+            let newIndex = currentLyricIndex;
+            
+            for (let i = 0; i < currentLyrics.length; i++) {
+                if (currentTime >= currentLyrics[i].time) {
+                    newIndex = i;
+                }
+            }
+            
+            if (newIndex !== currentLyricIndex) {
+                currentLyricIndex = newIndex;
+                const lyric = currentLyrics[currentLyricIndex];
+                document.getElementById('currentLyric').innerHTML = lyric.text;
+                document.getElementById('nextLyric').innerHTML = currentLyrics[currentLyricIndex + 1]?.text ? 
+                    `Selanjutnya: ${currentLyrics[currentLyricIndex + 1].text}` : '🎵 Akhir lagu';
+                
+                // Add animation effect
+                const lyricEl = document.getElementById('currentLyric');
+                lyricEl.style.animation = 'none';
+                setTimeout(() => lyricEl.style.animation = 'glow 2s ease-in-out infinite', 10);
+            }
+            
+            // Update progress
+            const progress = (currentTime / (audio.duration || 180)) * 100;
+            document.getElementById('progressFill').style.width = `${Math.min(progress, 100)}%`;
+        }
+        
+        function togglePlayPause() {
+            if (!audio) return;
+            
+            if (isPlaying) {
+                audio.pause();
+                document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-play"></i>';
+                document.getElementById('waveBars').style.display = 'none';
+            } else {
+                audio.play();
+                document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-pause"></i>';
+                document.getElementById('waveBars').style.display = 'flex';
+            }
+            isPlaying = !isPlaying;
+        }
+        
+        function closeKaraoke() {
+            if (audio) {
+                audio.pause();
+                audio = null;
+            }
+            isPlaying = false;
+            document.getElementById('karaokeModal').classList.remove('active');
+        }
+        
+        // Upload Handler
+        function setupUpload() {
+            const uploadTriggers = document.querySelectorAll('#uploadTrigger');
+            const fileInput = document.getElementById('fileInput');
+            
+            uploadTriggers.forEach(trigger => {
+                trigger.addEventListener('click', () => fileInput.click());
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('audio/')) {
+                    const url = URL.createObjectURL(file);
+                    const newSong = {
+                        id: Date.now(),
+                        name: file.name.replace(/\.[^/.]+$/, ""),
+                        url: url,
+                        duration: '3:00',
+                        lyrics: generateDummyLyrics()
+                    };
+                    userSongs.push(newSong);
+                    localStorage.setItem('aveclirik_songs', JSON.stringify(userSongs));
+                    alert(`✅ Lagu "${newSong.name}" berhasil diupload!`);
+                    navigateTo('library');
+                } else {
+                    alert('❌ Harap upload file audio (MP3, WAV, dll)');
+                }
+                fileInput.value = '';
+            });
+        }
+        
+        // Navigation
+        function navigateTo(page) {
+            const content = document.getElementById('pageContent');
+            switch(page) {
+                case 'home': content.innerHTML = renderHome(); setupUpload(); break;
+                case 'upload': content.innerHTML = renderUpload(); setupUpload(); break;
+                case 'library': content.innerHTML = renderLibrary(); break;
+                case 'profile': content.innerHTML = renderProfile(); break;
+            }
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.dataset.page === page) item.classList.add('active');
+            });
+        }
+        
+        // Event Listeners
+        document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+        document.getElementById('closeKaraoke').addEventListener('click', closeKaraoke);
+        document.getElementById('micBtn').addEventListener('click', () => alert('🎤 Mode mikrofon akan segera hadir!'));
+        document.getElementById('prevBtn').addEventListener('click', () => alert('⏮️ Fitur previous lagu'));
+        document.getElementById('nextBtn').addEventListener('click', () => alert('⏭️ Fitur next lagu'));
+        
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+        
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => navigateTo(item.dataset.page));
+        });
+        
+        // Progress bar seek
+        document.getElementById('progressBar').addEventListener('click', (e) => {
+            if (!audio) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * (audio.duration || 180);
+        });
+        
+        // Initialize
+        navigateTo('home');
+        
+        // Export for global access
+        window.playSong = playSong;
+        window.closeKaraoke = closeKaraoke;
+    </script>
+</body>
+</html>
